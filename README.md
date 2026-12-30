@@ -53,6 +53,20 @@ For weekly heating schedule management, install the [econext-schedule-card](http
 2. Add `https://github.com/LeeNuss/econext-schedule-card` as type **Dashboard**
 3. Click **Download** and reload your browser
 
+If your controller exposes a recirculation schedule, the DHW device provides AM and PM numbers and a decoded sensor for each day. To edit the schedule, use the prefix of your Sunday AM entity without `_sunday_am`. For example, with the default DHW device name:
+
+```yaml
+type: custom:econext-schedule-card
+title: Recirculation
+schedule_entity_prefix: number.dhw_recirculation_schedule
+```
+
+The DHW device also shows the reported recirculation pump state and, where writable, the start temperature, operation time (seconds), pause time (minutes) and temperature hysteresis. The pump state is sampled, so short cycles can be missed.
+
+The pump binary sensor retains parameter 432 as `raw_state`. On an ecoMAX360i, 3 indicates running, 2 indicates a pause between runs and 0 indicates inactivity. Zero alone does not explain why the pump is inactive. The sensor also accepts 1 as running and reports unknown for other codes.
+
+On controllers with writable CirculationSettings, **Recirculation support** enables the feature and **Recirculation start from temperature** enables the cylinder temperature condition. Neither switch directly forces the pump on. The two read-only raw settings sensors are disabled by default. You can enable them individually on the DHW device for troubleshooting. Parameter availability depends on the controller and does not confirm that a pump is installed.
+
 ## Virtual Thermostat
 
 The virtual thermostat lets you use any Home Assistant temperature sensor as the room temperature input for your heat pump. This is ideal if you have multiple temperature sensors and want to use a weighted average instead of the reading from a single physical thermostat.

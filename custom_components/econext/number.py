@@ -17,6 +17,7 @@ from .const import (
     DOMAIN,
     HEATPUMP_NUMBERS,
     HEATPUMP_SCHEDULE_NUMBERS,
+    RECIRCULATION_NUMBERS,
     SILENT_MODE_SCHEDULE_NUMBERS,
     EconextNumberEntityDescription,
 )
@@ -63,6 +64,11 @@ async def async_setup_entry(
                         description.key,
                         description.param_id,
                     )
+
+            for name, description in RECIRCULATION_NUMBERS:
+                param = coordinator.get_param(description.param_id)
+                if param and param.get("name") == name and param.get("writable"):
+                    entities.append(EconextNumber(coordinator, description))
 
             # Add DHW schedule number entities
             for description in DHW_SCHEDULE_NUMBERS:

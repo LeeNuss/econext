@@ -5,7 +5,14 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from homeassistant.const import UnitOfTemperature
 
-from custom_components.econext.const import CONTROLLER_NUMBERS, EconextNumberEntityDescription
+from custom_components.econext import number as number_platform
+from custom_components.econext import sensor as sensor_platform
+from custom_components.econext.const import (
+    CONTROLLER_NUMBERS,
+    DHW_SCHEDULE_NUMBERS,
+    DOMAIN,
+    EconextNumberEntityDescription,
+)
 from custom_components.econext.coordinator import EconextCoordinator
 from custom_components.econext.number import EconextNumber
 
@@ -613,3 +620,30 @@ class TestCircuitNumbers:
         assert number.native_max_value == 4294967295
         # Value from fixture
         assert number.native_value == 1792
+
+
+@pytest.mark.parametrize("prefix,start", [("hdw", 120), ("recirculation", 440)])
+async def test_dhw_schedule_writes(coordinator, prefix, start):
+    """Each card slot writes only its own half-day parameter."""
+    descriptions = {desc.key: desc for desc in DHW_SCHEDULE_NUMBERS}
+    for offset, day in enumerate(("sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday")):
+        for half, period in enumerate(("am", "pm")):
+            entity = EconextNumber(coordinator, descriptions[f"{prefix}_schedule_{day}_{period}"])
+            value = int(entity.native_value) ^ 1  # Toggle the first half-hour slot.
+            await entity.async_set_native_value(value)
+            coordinator.async_set_param.assert_awaited_once_with(str(start + 2 * offset + half), value)
+            coordinator.async_set_param.reset_mock()
+
+
+async def test_dhw_without_recirculation(mock_hass, coordinator):
+    """A controller without circulation parameters keeps its ordinary DHW schedule."""
+    for index in (*range(431, 437), *range(439, 454)):
+        coordinator.data.pop(str(index))
+    entry = MagicMock(options={})
+    mock_hass.data = {DOMAIN: {entry.entry_id: {"coordinator": coordinator}}}
+    entities = []
+    await number_platform.async_setup_entry(mock_hass, entry, entities.extend)
+    await sensor_platform.async_setup_entry(mock_hass, entry, entities.extend)
+    keys = [entity.translation_key or "" for entity in entities]
+    assert sum(key.startswith("hdw_schedule_") for key in keys) == 21
+    assert not any(key.startswith("recirculation_") for key in keys)

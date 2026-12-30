@@ -56,6 +56,9 @@
     },
     "entity": {
         "binary_sensor": {
+            "recirculation_pump": {
+                "name": "Recirculation pump"
+            },
             "alarm_active": {
                 "name": "Alarm active"
             },
@@ -189,6 +192,12 @@
             "boost_time_remaining": {
                 "name": "Boost time remaining"
             },
+            "recirculation_settings_raw": {
+                "name": "Recirculation settings (raw)"
+            },
+            "recirculation_schedule_settings_raw": {
+                "name": "Recirculation schedule settings (raw)"
+            },
             "thermostat_temp": {
                 "name": "Thermostat temperature"
             },
@@ -229,6 +238,27 @@
             },
             "hdw_schedule_saturday_decoded": {
                 "name": "DHW schedule Saturday (decoded)"
+            },
+            "recirculation_schedule_sunday_decoded": {
+                "name": "Recirculation schedule Sunday (decoded)"
+            },
+            "recirculation_schedule_monday_decoded": {
+                "name": "Recirculation schedule Monday (decoded)"
+            },
+            "recirculation_schedule_tuesday_decoded": {
+                "name": "Recirculation schedule Tuesday (decoded)"
+            },
+            "recirculation_schedule_wednesday_decoded": {
+                "name": "Recirculation schedule Wednesday (decoded)"
+            },
+            "recirculation_schedule_thursday_decoded": {
+                "name": "Recirculation schedule Thursday (decoded)"
+            },
+            "recirculation_schedule_friday_decoded": {
+                "name": "Recirculation schedule Friday (decoded)"
+            },
+            "recirculation_schedule_saturday_decoded": {
+                "name": "Recirculation schedule Saturday (decoded)"
             },
             "system_pressure": {
                 "name": "System pressure"
@@ -426,6 +456,18 @@
             "max_temperature": {
                 "name": "Max temperature"
             },
+            "recirculation_start_temperature": {
+                "name": "Recirculation start temperature"
+            },
+            "recirculation_operation_time": {
+                "name": "Recirculation operation time"
+            },
+            "recirculation_pause_time": {
+                "name": "Recirculation pause time"
+            },
+            "recirculation_hysteresis": {
+                "name": "Recirculation temperature hysteresis"
+            },
             "max_temp_hysteresis": {
                 "name": "Max temp hysteresis"
             },
@@ -530,6 +572,48 @@
             },
             "hdw_schedule_saturday_pm": {
                 "name": "DHW schedule Saturday PM"
+            },
+            "recirculation_schedule_sunday_am": {
+                "name": "Recirculation schedule Sunday AM"
+            },
+            "recirculation_schedule_sunday_pm": {
+                "name": "Recirculation schedule Sunday PM"
+            },
+            "recirculation_schedule_monday_am": {
+                "name": "Recirculation schedule Monday AM"
+            },
+            "recirculation_schedule_monday_pm": {
+                "name": "Recirculation schedule Monday PM"
+            },
+            "recirculation_schedule_tuesday_am": {
+                "name": "Recirculation schedule Tuesday AM"
+            },
+            "recirculation_schedule_tuesday_pm": {
+                "name": "Recirculation schedule Tuesday PM"
+            },
+            "recirculation_schedule_wednesday_am": {
+                "name": "Recirculation schedule Wednesday AM"
+            },
+            "recirculation_schedule_wednesday_pm": {
+                "name": "Recirculation schedule Wednesday PM"
+            },
+            "recirculation_schedule_thursday_am": {
+                "name": "Recirculation schedule Thursday AM"
+            },
+            "recirculation_schedule_thursday_pm": {
+                "name": "Recirculation schedule Thursday PM"
+            },
+            "recirculation_schedule_friday_am": {
+                "name": "Recirculation schedule Friday AM"
+            },
+            "recirculation_schedule_friday_pm": {
+                "name": "Recirculation schedule Friday PM"
+            },
+            "recirculation_schedule_saturday_am": {
+                "name": "Recirculation schedule Saturday AM"
+            },
+            "recirculation_schedule_saturday_pm": {
+                "name": "Recirculation schedule Saturday PM"
             },
             "purge_pwm_speed": {
                 "name": "Purge PWM speed"
@@ -766,6 +850,12 @@
             },
             "boost": {
                 "name": "Boost"
+            },
+            "recirculation_support": {
+                "name": "Recirculation support"
+            },
+            "recirculation_start_from_temperature": {
+                "name": "Recirculation start from temperature"
             },
             "legionella_start": {
                 "name": "Legionella start"

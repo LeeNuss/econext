@@ -11,6 +11,7 @@ from homeassistant.const import (
     UnitOfEnergy,
     UnitOfPower,
     UnitOfTemperature,
+    UnitOfTime,
 )
 
 DOMAIN = "econext"
@@ -1240,21 +1241,80 @@ DHW_NUMBERS: tuple[EconextNumberEntityDescription, ...] = (
 )
 
 
-# DHW schedule entities - bitfield for 30-minute time slots
-# Generated programmatically to reduce repetition
+# Match both index and gateway name before exposing controller-specific settings.
+RECIRCULATION_NUMBERS = (
+    (
+        "CirculationTemp.Start",
+        EconextNumberEntityDescription(
+            key="recirculation_start_temperature",
+            param_id="433",
+            device_type=DeviceType.DHW,
+            entity_category=EntityCategory.CONFIG,
+            native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+            icon="mdi:thermometer",
+            native_min_value=20,
+            native_max_value=60,
+        ),
+    ),
+    (
+        "CirculationTimework",
+        EconextNumberEntityDescription(
+            key="recirculation_operation_time",
+            param_id="434",
+            device_type=DeviceType.DHW,
+            entity_category=EntityCategory.CONFIG,
+            native_unit_of_measurement=UnitOfTime.SECONDS,
+            icon="mdi:timer-outline",
+            native_min_value=1,
+            native_max_value=120,
+        ),
+    ),
+    (
+        "CirculationTimestop",
+        EconextNumberEntityDescription(
+            key="recirculation_pause_time",
+            param_id="435",
+            device_type=DeviceType.DHW,
+            entity_category=EntityCategory.CONFIG,
+            native_unit_of_measurement=UnitOfTime.MINUTES,
+            icon="mdi:timer-outline",
+            native_min_value=1,
+            native_max_value=100,
+        ),
+    ),
+    (
+        "CirculationHist.Temp.",
+        EconextNumberEntityDescription(
+            key="recirculation_hysteresis",
+            param_id="436",
+            device_type=DeviceType.DHW,
+            entity_category=EntityCategory.CONFIG,
+            native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+            icon="mdi:thermometer-lines",
+            native_min_value=1,
+            native_max_value=20,
+        ),
+    ),
+)
+
+# Preserve undocumented bitfields without guessing which flags can be written.
+RECIRCULATION_DIAGNOSTICS = (
+    ("CirculationSettings", "431", "recirculation_settings_raw"),
+    ("CirculationHarmonogramSettings", "439", "recirculation_schedule_settings_raw"),
+)
+
+
+# Both DHW schedules use consecutive AM/PM pairs starting on Sunday.
+# Keep the original "hdw" translation keys for the hot water schedule.
 _DHW_SCHEDULE_DAYS = [
-    ("sunday", 120, 121),
-    ("monday", 122, 123),
-    ("tuesday", 124, 125),
-    ("wednesday", 126, 127),
-    ("thursday", 128, 129),
-    ("friday", 130, 131),
-    ("saturday", 132, 133),
+    (prefix, day, start + 2 * offset, start + 2 * offset + 1)
+    for prefix, start in (("hdw", 120), ("recirculation", 440))
+    for offset, day in enumerate(("sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"))
 ]
 
 DHW_SCHEDULE_NUMBERS: tuple[EconextNumberEntityDescription, ...] = tuple(
     EconextNumberEntityDescription(
-        key=f"hdw_schedule_{day}_{period}",
+        key=f"{prefix}_schedule_{day}_{period}",
         param_id=str(param_id),
         device_type=DeviceType.DHW,
         icon="mdi:calendar-clock",
@@ -1263,7 +1323,7 @@ DHW_SCHEDULE_NUMBERS: tuple[EconextNumberEntityDescription, ...] = tuple(
         native_max_value=4294967295,
         native_step=1,
     )
-    for day, am_id, pm_id in _DHW_SCHEDULE_DAYS
+    for prefix, day, am_id, pm_id in _DHW_SCHEDULE_DAYS
     for period, param_id in [("am", am_id), ("pm", pm_id)]
 )
 
@@ -1271,7 +1331,7 @@ DHW_SCHEDULE_NUMBERS: tuple[EconextNumberEntityDescription, ...] = tuple(
 # DHW schedule diagnostic sensors - decoded time ranges (one per day, combines AM/PM)
 DHW_SCHEDULE_DIAGNOSTIC_SENSORS: tuple[EconextSensorEntityDescription, ...] = tuple(
     EconextSensorEntityDescription(
-        key=f"hdw_schedule_{day}_decoded",
+        key=f"{prefix}_schedule_{day}_decoded",
         param_id=str(am_id),  # Use AM param as primary param_id
         param_id_am=str(am_id),
         param_id_pm=str(pm_id),
@@ -1279,7 +1339,28 @@ DHW_SCHEDULE_DIAGNOSTIC_SENSORS: tuple[EconextSensorEntityDescription, ...] = tu
         icon="mdi:clock-outline",
         entity_category=EntityCategory.DIAGNOSTIC,
     )
-    for day, am_id, pm_id in _DHW_SCHEDULE_DAYS
+    for prefix, day, am_id, pm_id in _DHW_SCHEDULE_DAYS
+)
+
+
+# CirculationSettings (431): only masks 0x01 and 0x02 have known meanings.
+RECIRCULATION_SWITCHES = (
+    EconextSwitchEntityDescription(
+        key="recirculation_support",
+        param_id="431",
+        device_type=DeviceType.DHW,
+        entity_category=EntityCategory.CONFIG,
+        icon="mdi:pump",
+        bit_position=0,
+    ),
+    EconextSwitchEntityDescription(
+        key="recirculation_start_from_temperature",
+        param_id="431",
+        device_type=DeviceType.DHW,
+        entity_category=EntityCategory.CONFIG,
+        icon="mdi:thermometer",
+        bit_position=1,
+    ),
 )
 
 

@@ -6,9 +6,14 @@ import pytest
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTemperature
 
-from custom_components.econext.const import CONTROLLER_SENSORS, DeviceType, EconextSensorEntityDescription
+from custom_components.econext.const import (
+    CONTROLLER_SENSORS,
+    DHW_SCHEDULE_DIAGNOSTIC_SENSORS,
+    DeviceType,
+    EconextSensorEntityDescription,
+)
 from custom_components.econext.coordinator import EconextCoordinator
-from custom_components.econext.sensor import EconextSensor
+from custom_components.econext.sensor import EconextScheduleDiagnosticSensor, EconextSensor
 
 
 @pytest.fixture(autouse=True)
@@ -934,3 +939,18 @@ class TestSubDeviceViaDevice:
 
         assert device_info["via_device"] == ("econext", "2L7SDPN6KQ38CIH2401K01U")
         assert "via_device_id" not in device_info
+
+
+def test_recirculation_schedule_decoding(coordinator):
+    """Decode each day's circulation pair independently of the hot water schedule."""
+    descriptions = {desc.key: desc for desc in DHW_SCHEDULE_DIAGNOSTIC_SENSORS}
+    for day in ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"):
+        desc = descriptions[f"recirculation_schedule_{day.lower()}_decoded"]
+        am = coordinator.get_param(desc.param_id_am)
+        pm = coordinator.get_param(desc.param_id_pm)
+        assert am["name"] == f"Circulation{day}AM"
+        assert pm["name"] == f"Circulation{day}PM"
+        am["value"] = 1
+        pm["value"] = 2
+        sensor = EconextScheduleDiagnosticSensor(coordinator, desc)
+        assert sensor.native_value == "00:00-00:30, 12:30-13:00"
