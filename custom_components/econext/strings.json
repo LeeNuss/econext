@@ -851,6 +851,12 @@
             "boost": {
                 "name": "Boost"
             },
+            "recirculation_support": {
+                "name": "Recirculation support"
+            },
+            "recirculation_start_from_temperature": {
+                "name": "Recirculation start from temperature"
+            },
             "legionella_start": {
                 "name": "Legionella start"
             },

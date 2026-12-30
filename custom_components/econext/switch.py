@@ -1,10 +1,12 @@
 """Switch platform for ecoNEXT integration."""
 
+import asyncio
 import logging
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .climate import CIRCUITS, is_circuit_enabled
@@ -16,6 +18,7 @@ from .const import (
     DOMAIN,
     EconextSwitchEntityDescription,
     HEATPUMP_SWITCHES,
+    RECIRCULATION_SWITCHES,
 )
 from .cooling.entity import build_cooling_switches
 from .coordinator import EconextCoordinator
@@ -60,6 +63,11 @@ async def async_setup_entry(
                         description.key,
                         description.param_id,
                     )
+
+            settings = coordinator.get_param("431")
+            if settings and settings.get("name") == "CirculationSettings" and settings.get("writable"):
+                lock = asyncio.Lock()
+                entities.extend(RecirculationSwitch(coordinator, desc, lock) for desc in RECIRCULATION_SWITCHES)
 
     # Add heat pump switch entities if heat pump device should be created
     heatpump_param = coordinator.get_param("1133")
@@ -210,6 +218,40 @@ class EconextSwitch(EconextEntity, SwitchEntity):
         else:
             # Standard boolean switch
             await self.coordinator.async_set_param(self._description.param_id, 0)
+
+
+class RecirculationSwitch(EconextSwitch):
+    """Serialize read-modify-write operations on the shared circulation register."""
+
+    def __init__(self, coordinator: EconextCoordinator, description: EconextSwitchEntityDescription, lock: asyncio.Lock):
+        super().__init__(coordinator, description)
+        self._lock = lock
+
+    def _is_value_valid(self) -> bool:
+        param = self._get_param()
+        if not param or param.get("name") != "CirculationSettings" or not param.get("writable"):
+            return False
+        value = param.get("value")
+        return type(value) is int and 0 <= value <= 0xFFFFFFFF
+
+    @property
+    def is_on(self) -> bool | None:
+        return super().is_on if self._is_value_valid() else None
+
+    def _check_settings(self) -> None:
+        # Never let a missing register fall back to zero and overwrite other flags.
+        if not self.available or not self.coordinator.data_ready:
+            raise HomeAssistantError("Recirculation settings unavailable")
+
+    async def async_turn_on(self, **kwargs) -> None:
+        async with self._lock:
+            self._check_settings()
+            await super().async_turn_on(**kwargs)
+
+    async def async_turn_off(self, **kwargs) -> None:
+        async with self._lock:
+            self._check_settings()
+            await super().async_turn_off(**kwargs)
 
 
 class ThermostatPairSwitch(SwitchEntity):

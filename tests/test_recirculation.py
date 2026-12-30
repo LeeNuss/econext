@@ -1,10 +1,12 @@
 """Discovery and behaviour of optional DHW circulation parameters."""
 
+import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from homeassistant.exceptions import HomeAssistantError
 
-from custom_components.econext import binary_sensor, number, sensor
+from custom_components.econext import binary_sensor, number, sensor, switch
 from custom_components.econext.const import DOMAIN
 from custom_components.econext.coordinator import EconextCoordinator
 
@@ -15,19 +17,19 @@ def coordinator(all_params_parsed):
     with patch("homeassistant.helpers.frame.report_usage"):
         controller = EconextCoordinator(MagicMock(), MagicMock())
         controller.data = all_params_parsed
-        for index in ("433", "434", "435", "436"):
+        for index in ("431", "433", "434", "435", "436"):
             controller.data[index]["writable"] = True
         controller.async_set_param = AsyncMock(return_value=True)
         yield controller
 
 
 async def discover(coordinator):
-    """Run all three platforms with the same controller."""
+    """Run all circulation platforms with the same controller."""
     entry = MagicMock(options={})
     hass = MagicMock()
     hass.data = {DOMAIN: {entry.entry_id: {"coordinator": coordinator}}}
     entities = []
-    for platform in (binary_sensor, number, sensor):
+    for platform in (binary_sensor, number, sensor, switch):
         await platform.async_setup_entry(hass, entry, entities.extend)
     return {e.translation_key: e for e in entities if (e.translation_key or "").startswith("recirculation_")}
 
@@ -75,3 +77,53 @@ async def test_missing_or_incompatible_parameters(coordinator):
     assert "recirculation_schedule_sunday_am" in entities
     coordinator.data["61"]["value"] = 999.0
     assert not await discover(coordinator)
+
+
+async def test_circulation_switches(coordinator):
+    """Concurrent writes preserve unknown flags and each other's changes."""
+    register = coordinator.data["431"]
+    register["value"] = 0x80000007
+    entities = await discover(coordinator)
+    support = entities["recirculation_support"]
+    temperature = entities["recirculation_start_from_temperature"]
+    assert support.unique_id != temperature.unique_id
+    assert support.is_on and temperature.is_on
+
+    async def write(index, value):
+        assert index == "431"
+        await asyncio.sleep(0)
+        register["value"] = value
+        return True
+
+    coordinator.async_set_param.side_effect = write
+    await asyncio.gather(support.async_turn_off(), temperature.async_turn_off())
+    assert register["value"] == 0x80000004
+    assert not support.is_on and not temperature.is_on
+    await temperature.async_turn_on()
+    assert register["value"] == 0x80000006
+    await support.async_turn_on()
+    assert register["value"] == 0x80000007
+
+
+@pytest.mark.parametrize("override", [{"name": "Other"}, {"writable": False}])
+async def test_circulation_switch_discovery(coordinator, override):
+    """Skip unsupported controllers."""
+    coordinator.data["431"].update(override)
+    entities = await discover(coordinator)
+    assert "recirculation_support" not in entities
+    assert "recirculation_start_from_temperature" not in entities
+
+
+async def test_circulation_switch_invalid_data(coordinator):
+    """Do not overwrite flags when current settings are no longer available."""
+    control = (await discover(coordinator))["recirculation_support"]
+    coordinator.data_ready = False
+    with pytest.raises(HomeAssistantError):
+        await control.async_turn_off()
+    coordinator.data_ready = True
+    for value in (None, -1, 2**32, "invalid"):
+        coordinator.data["431"]["value"] = value
+        assert control.is_on is None
+        with pytest.raises(HomeAssistantError):
+            await control.async_turn_on()
+    coordinator.async_set_param.assert_not_awaited()

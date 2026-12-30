@@ -1343,6 +1343,27 @@ DHW_SCHEDULE_DIAGNOSTIC_SENSORS: tuple[EconextSensorEntityDescription, ...] = tu
 )
 
 
+# CirculationSettings (431): only masks 0x01 and 0x02 have known meanings.
+RECIRCULATION_SWITCHES = (
+    EconextSwitchEntityDescription(
+        key="recirculation_support",
+        param_id="431",
+        device_type=DeviceType.DHW,
+        entity_category=EntityCategory.CONFIG,
+        icon="mdi:pump",
+        bit_position=0,
+    ),
+    EconextSwitchEntityDescription(
+        key="recirculation_start_from_temperature",
+        param_id="431",
+        device_type=DeviceType.DHW,
+        entity_category=EntityCategory.CONFIG,
+        icon="mdi:thermometer",
+        bit_position=1,
+    ),
+)
+
+
 # DHW switch entities
 DHW_SWITCHES: tuple[EconextSwitchEntityDescription, ...] = (
     # Boost - start/stop immediate DHW heating
