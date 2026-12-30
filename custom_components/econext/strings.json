@@ -56,6 +56,9 @@
     },
     "entity": {
         "binary_sensor": {
+            "recirculation_pump": {
+                "name": "Recirculation pump"
+            },
             "alarm_active": {
                 "name": "Alarm active"
             },
@@ -188,6 +191,12 @@
             },
             "boost_time_remaining": {
                 "name": "Boost time remaining"
+            },
+            "recirculation_settings_raw": {
+                "name": "Recirculation settings (raw)"
+            },
+            "recirculation_schedule_settings_raw": {
+                "name": "Recirculation schedule settings (raw)"
             },
             "thermostat_temp": {
                 "name": "Thermostat temperature"
@@ -446,6 +455,18 @@
             },
             "max_temperature": {
                 "name": "Max temperature"
+            },
+            "recirculation_start_temperature": {
+                "name": "Recirculation start temperature"
+            },
+            "recirculation_operation_time": {
+                "name": "Recirculation operation time"
+            },
+            "recirculation_pause_time": {
+                "name": "Recirculation pause time"
+            },
+            "recirculation_hysteresis": {
+                "name": "Recirculation temperature hysteresis"
             },
             "max_temp_hysteresis": {
                 "name": "Max temp hysteresis"

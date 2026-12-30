@@ -9,7 +9,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, get_alarm_name
+from .const import DOMAIN, DeviceType, get_alarm_name
 from .cooling.entity import build_cooling_binary_sensors
 from .coordinator import EconextCoordinator
 from .entity import EconextEntity
@@ -27,8 +27,36 @@ async def async_setup_entry(
         EconextAlarmActiveBinarySensor(coordinator),
         EconextDataProblemBinarySensor(coordinator),
     ]
+    state = coordinator.get_param("432")
+    if (
+        coordinator.get_param_value("61") not in (None, 999.0)
+        and state
+        and state.get("name") == "CirculationState"
+    ):
+        entities.append(EconextRecirculationBinarySensor(coordinator))
     entities.extend(build_cooling_binary_sensors(coordinator))
     async_add_entities(entities)
+
+
+class EconextRecirculationBinarySensor(EconextEntity, BinarySensorEntity):
+    """Report the controller's DHW circulation state, not the schedule."""
+
+    _attr_device_class = BinarySensorDeviceClass.RUNNING
+    _attr_icon = "mdi:pump"
+    _attr_translation_key = "recirculation_pump"
+
+    def __init__(self, coordinator: EconextCoordinator) -> None:
+        super().__init__(coordinator, "432", DeviceType.DHW)
+
+    @property
+    def is_on(self) -> bool | None:
+        """Leave unrecognised bit patterns unknown."""
+        return {0: False, 1: True}.get(self._get_param_value())
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        """Retain the gateway value for diagnostics."""
+        return {"raw_state": self._get_param_value()}
 
 
 class EconextAlarmActiveBinarySensor(EconextEntity, BinarySensorEntity):

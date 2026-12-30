@@ -11,6 +11,7 @@ from homeassistant.const import (
     UnitOfEnergy,
     UnitOfPower,
     UnitOfTemperature,
+    UnitOfTime,
 )
 
 DOMAIN = "econext"
@@ -1237,6 +1238,69 @@ DHW_NUMBERS: tuple[EconextNumberEntityDescription, ...] = (
         native_min_value=0,
         native_max_value=20,
     ),
+)
+
+
+# Match both index and gateway name before exposing controller-specific settings.
+RECIRCULATION_NUMBERS = (
+    (
+        "CirculationTemp.Start",
+        EconextNumberEntityDescription(
+            key="recirculation_start_temperature",
+            param_id="433",
+            device_type=DeviceType.DHW,
+            entity_category=EntityCategory.CONFIG,
+            native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+            icon="mdi:thermometer",
+            native_min_value=20,
+            native_max_value=60,
+        ),
+    ),
+    (
+        "CirculationTimework",
+        EconextNumberEntityDescription(
+            key="recirculation_operation_time",
+            param_id="434",
+            device_type=DeviceType.DHW,
+            entity_category=EntityCategory.CONFIG,
+            native_unit_of_measurement=UnitOfTime.SECONDS,
+            icon="mdi:timer-outline",
+            native_min_value=1,
+            native_max_value=120,
+        ),
+    ),
+    (
+        "CirculationTimestop",
+        EconextNumberEntityDescription(
+            key="recirculation_pause_time",
+            param_id="435",
+            device_type=DeviceType.DHW,
+            entity_category=EntityCategory.CONFIG,
+            native_unit_of_measurement=UnitOfTime.MINUTES,
+            icon="mdi:timer-outline",
+            native_min_value=1,
+            native_max_value=100,
+        ),
+    ),
+    (
+        "CirculationHist.Temp.",
+        EconextNumberEntityDescription(
+            key="recirculation_hysteresis",
+            param_id="436",
+            device_type=DeviceType.DHW,
+            entity_category=EntityCategory.CONFIG,
+            native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+            icon="mdi:thermometer-lines",
+            native_min_value=1,
+            native_max_value=20,
+        ),
+    ),
+)
+
+# Preserve undocumented bitfields without guessing which flags can be written.
+RECIRCULATION_DIAGNOSTICS = (
+    ("CirculationSettings", "431", "recirculation_settings_raw"),
+    ("CirculationHarmonogramSettings", "439", "recirculation_schedule_settings_raw"),
 )
 
 

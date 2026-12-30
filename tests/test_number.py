@@ -637,7 +637,7 @@ async def test_dhw_schedule_writes(coordinator, prefix, start):
 
 async def test_dhw_without_recirculation(mock_hass, coordinator):
     """A controller without circulation parameters keeps its ordinary DHW schedule."""
-    for index in range(440, 454):
+    for index in (*range(431, 437), *range(439, 454)):
         coordinator.data.pop(str(index))
     entry = MagicMock(options={})
     mock_hass.data = {DOMAIN: {entry.entry_id: {"coordinator": coordinator}}}
@@ -646,4 +646,4 @@ async def test_dhw_without_recirculation(mock_hass, coordinator):
     await sensor_platform.async_setup_entry(mock_hass, entry, entities.extend)
     keys = [entity.translation_key or "" for entity in entities]
     assert sum(key.startswith("hdw_schedule_") for key in keys) == 21
-    assert not any(key.startswith("recirculation_schedule_") for key in keys)
+    assert not any(key.startswith("recirculation_") for key in keys)

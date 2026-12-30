@@ -61,6 +61,8 @@ title: Recirculation
 schedule_entity_prefix: number.dhw_recirculation_schedule
 ```
 
+The DHW device also shows the reported recirculation pump state and, where writable, the start temperature, operation time (seconds), pause time (minutes) and temperature hysteresis. The pump state is sampled, so short cycles can be missed. The operating and schedule settings bitfields are read-only diagnostics. Parameter availability depends on the controller and does not confirm that a pump is installed.
+
 ## Virtual Thermostat
 
 The virtual thermostat lets you use any Home Assistant temperature sensor as the room temperature input for your heat pump. This is ideal if you have multiple temperature sensors and want to use a weighted average instead of the reading from a single physical thermostat.

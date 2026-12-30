@@ -18,6 +18,8 @@ from .const import (
     DHW_SCHEDULE_DIAGNOSTIC_SENSORS,
     DHW_SENSORS,
     DOMAIN,
+    DeviceType,
+    RECIRCULATION_DIAGNOSTICS,
     EconextSensorEntityDescription,
     HEATPUMP_SCHEDULE_DIAGNOSTIC_SENSORS,
     HEATPUMP_SENSORS,
@@ -115,6 +117,18 @@ async def async_setup_entry(
                         description.key,
                         description.param_id,
                     )
+
+            for name, param_id, key in RECIRCULATION_DIAGNOSTICS:
+                param = coordinator.get_param(param_id)
+                if param and param.get("name") == name:
+                    description = EconextSensorEntityDescription(
+                        key=key,
+                        param_id=param_id,
+                        device_type=DeviceType.DHW,
+                        entity_category=EntityCategory.DIAGNOSTIC,
+                        icon="mdi:information-outline",
+                    )
+                    entities.append(EconextSensor(coordinator, description))
 
             # Add DHW schedule diagnostic sensors
             for description in DHW_SCHEDULE_DIAGNOSTIC_SENSORS:
