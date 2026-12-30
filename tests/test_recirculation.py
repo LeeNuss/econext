@@ -35,9 +35,20 @@ async def discover(coordinator):
 
 
 async def test_pump_state(coordinator):
-    """An unknown state must not be mistaken for a running pump."""
+    """Follow a scheduled cycle and retain simple and unknown state handling."""
     pump = (await discover(coordinator))["recirculation_pump"]
-    for raw, expected in [(0, False), (1, True), (2, None), (None, None)]:
+    for raw, expected in (
+        (0, False),
+        (3, True),
+        (2, False),
+        (3, True),
+        (2, False),
+        (0, False),
+        (1, True),
+        (4, None),
+        (5, None),
+        (None, None),
+    ):
         coordinator.data["432"]["value"] = raw
         assert pump.is_on is expected
         assert pump.extra_state_attributes["raw_state"] == raw

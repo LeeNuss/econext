@@ -50,8 +50,10 @@ class EconextRecirculationBinarySensor(EconextEntity, BinarySensorEntity):
 
     @property
     def is_on(self) -> bool | None:
-        """Leave unrecognised bit patterns unknown."""
-        return {0: False, 1: True}.get(self._get_param_value())
+        """Report pump activity while preserving unknown controller states."""
+        # The ecoMAX360i alternates between 3 (running) and 2 (paused).
+        # Keep the original 0/1 mapping for controllers reporting simple states.
+        return {0: False, 1: True, 2: False, 3: True}.get(self._get_param_value())
 
     @property
     def extra_state_attributes(self) -> dict:

@@ -61,7 +61,11 @@ title: Recirculation
 schedule_entity_prefix: number.dhw_recirculation_schedule
 ```
 
-The DHW device also shows the reported recirculation pump state and, where writable, the start temperature, operation time (seconds), pause time (minutes) and temperature hysteresis. The pump state is sampled, so short cycles can be missed. On controllers with writable CirculationSettings, **Recirculation support** enables the feature and **Recirculation start from temperature** enables the cylinder temperature condition. Neither switch directly forces the pump on. The two raw settings sensors remain read-only. Parameter availability depends on the controller and does not confirm that a pump is installed.
+The DHW device also shows the reported recirculation pump state and, where writable, the start temperature, operation time (seconds), pause time (minutes) and temperature hysteresis. The pump state is sampled, so short cycles can be missed.
+
+The pump binary sensor retains parameter 432 as `raw_state`. On an ecoMAX360i, 3 indicates running, 2 indicates a pause between runs and 0 indicates inactivity. Zero alone does not explain why the pump is inactive. The sensor also accepts 1 as running and reports unknown for other codes.
+
+On controllers with writable CirculationSettings, **Recirculation support** enables the feature and **Recirculation start from temperature** enables the cylinder temperature condition. Neither switch directly forces the pump on. The two raw settings sensors remain read-only. Parameter availability depends on the controller and does not confirm that a pump is installed.
 
 ## Virtual Thermostat
 
