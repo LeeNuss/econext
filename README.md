@@ -53,6 +53,14 @@ For weekly heating schedule management, install the [econext-schedule-card](http
 2. Add `https://github.com/LeeNuss/econext-schedule-card` as type **Dashboard**
 3. Click **Download** and reload your browser
 
+If your controller exposes a recirculation schedule, the DHW device provides AM and PM numbers and a decoded sensor for each day. To edit the schedule, use the prefix of your Sunday AM entity without `_sunday_am`. For example, with the default DHW device name:
+
+```yaml
+type: custom:econext-schedule-card
+title: Recirculation
+schedule_entity_prefix: number.dhw_recirculation_schedule
+```
+
 ## Virtual Thermostat
 
 The virtual thermostat lets you use any Home Assistant temperature sensor as the room temperature input for your heat pump. This is ideal if you have multiple temperature sensors and want to use a weighted average instead of the reading from a single physical thermostat.

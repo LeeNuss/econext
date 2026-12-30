@@ -1240,21 +1240,17 @@ DHW_NUMBERS: tuple[EconextNumberEntityDescription, ...] = (
 )
 
 
-# DHW schedule entities - bitfield for 30-minute time slots
-# Generated programmatically to reduce repetition
+# Both DHW schedules use consecutive AM/PM pairs starting on Sunday.
+# Keep the original "hdw" translation keys for the hot water schedule.
 _DHW_SCHEDULE_DAYS = [
-    ("sunday", 120, 121),
-    ("monday", 122, 123),
-    ("tuesday", 124, 125),
-    ("wednesday", 126, 127),
-    ("thursday", 128, 129),
-    ("friday", 130, 131),
-    ("saturday", 132, 133),
+    (prefix, day, start + 2 * offset, start + 2 * offset + 1)
+    for prefix, start in (("hdw", 120), ("recirculation", 440))
+    for offset, day in enumerate(("sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"))
 ]
 
 DHW_SCHEDULE_NUMBERS: tuple[EconextNumberEntityDescription, ...] = tuple(
     EconextNumberEntityDescription(
-        key=f"hdw_schedule_{day}_{period}",
+        key=f"{prefix}_schedule_{day}_{period}",
         param_id=str(param_id),
         device_type=DeviceType.DHW,
         icon="mdi:calendar-clock",
@@ -1263,7 +1259,7 @@ DHW_SCHEDULE_NUMBERS: tuple[EconextNumberEntityDescription, ...] = tuple(
         native_max_value=4294967295,
         native_step=1,
     )
-    for day, am_id, pm_id in _DHW_SCHEDULE_DAYS
+    for prefix, day, am_id, pm_id in _DHW_SCHEDULE_DAYS
     for period, param_id in [("am", am_id), ("pm", pm_id)]
 )
 
@@ -1271,7 +1267,7 @@ DHW_SCHEDULE_NUMBERS: tuple[EconextNumberEntityDescription, ...] = tuple(
 # DHW schedule diagnostic sensors - decoded time ranges (one per day, combines AM/PM)
 DHW_SCHEDULE_DIAGNOSTIC_SENSORS: tuple[EconextSensorEntityDescription, ...] = tuple(
     EconextSensorEntityDescription(
-        key=f"hdw_schedule_{day}_decoded",
+        key=f"{prefix}_schedule_{day}_decoded",
         param_id=str(am_id),  # Use AM param as primary param_id
         param_id_am=str(am_id),
         param_id_pm=str(pm_id),
@@ -1279,7 +1275,7 @@ DHW_SCHEDULE_DIAGNOSTIC_SENSORS: tuple[EconextSensorEntityDescription, ...] = tu
         icon="mdi:clock-outline",
         entity_category=EntityCategory.DIAGNOSTIC,
     )
-    for day, am_id, pm_id in _DHW_SCHEDULE_DAYS
+    for prefix, day, am_id, pm_id in _DHW_SCHEDULE_DAYS
 )
 
 
