@@ -76,6 +76,16 @@ async def test_configuration(coordinator):
         assert diagnostic.native_value == coordinator.get_param_value(index)
 
 
+async def test_only_raw_recirculation_settings_are_disabled_by_default(coordinator):
+    """Keep the pump, controls and decoded daily schedules enabled."""
+    entities = await discover(coordinator)
+    assert len(entities) == 30
+    assert {key for key, entity in entities.items() if not entity.entity_registry_enabled_default} == {
+        "recirculation_settings_raw",
+        "recirculation_schedule_settings_raw",
+    }
+
+
 async def test_missing_or_incompatible_parameters(coordinator):
     """Skip unsupported settings independently of existing schedule support."""
     coordinator.data.pop("432")

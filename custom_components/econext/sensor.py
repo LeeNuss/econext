@@ -128,7 +128,7 @@ async def async_setup_entry(
                         entity_category=EntityCategory.DIAGNOSTIC,
                         icon="mdi:information-outline",
                     )
-                    entities.append(EconextSensor(coordinator, description))
+                    entities.append(RecirculationSettingsSensor(coordinator, description))
 
             # Add DHW schedule diagnostic sensors
             for description in DHW_SCHEDULE_DIAGNOSTIC_SENSORS:
@@ -408,6 +408,12 @@ class EconextActiveOperatingModeSensor(EconextSensor):
         flap_param = self.coordinator.get_param(self._FLAP_VALVE_PARAM)
         flap_raw = flap_param.get("value") if flap_param else None
         return decode_active_mode(value, flap_raw)
+
+
+class RecirculationSettingsSensor(EconextSensor):
+    """Opt-in diagnostics for the raw recirculation settings registers."""
+
+    _attr_entity_registry_enabled_default = False
 
 
 class EconextScheduleDiagnosticSensor(EconextSensor):
